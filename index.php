@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 <?php
 require_once 'functions.php';
@@ -100,6 +101,53 @@ $levelStmt = $pdo->query(
 $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
 ?>
 
+=======
+<?php
+  require_once 'functions.php';
+
+  $featuredCourses = [
+    [
+      "title" => "HTML and CSS",
+      "description" => "Build and style responsive web pages with semantic HTML, Flexbox and Grid.",
+      "image" => "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80",
+      "alt" => "Source code displayed on a dark screen",
+      "category" => ["Level" => "Beginner", "Length" => "6 weeks"]
+    ],
+    [
+      "title" => "Python",
+      "description" => "Learn programming logic and problem solving.",
+      "image" => "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80",
+      "alt" => "Monitor showing lines of code",
+      "category" => ["Level" => "Beginner", "Length" => "8 weeks"]
+    ],
+    [
+      "title" => "Databases",
+      "description" => "Learn SQL and how data is stored.",
+      "image" => "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80",
+      "alt" => "Rows of servers in a data centre",
+      "category" => ["Level" => "Intermediate", "Length" => "6 weeks"]
+    ],
+    [
+      "title" => "JavaScript",
+      "description" => "Make your web pages interactive.",
+      "image" => "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80",
+      "alt" => "Laptop with code open in an editor",
+      "category" => ["Level" => "Beginner", "Length" => "5 weeks"]
+    ],
+    [
+      "title" => "Java",
+      "description" => "Build object-oriented applications.",
+      "image" => "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80",
+      "alt" => "Laptop and coffee on a developer's desk",
+      "category" => ["Level" => "Intermediate", "Length" => "10 weeks"]
+    ]
+  ];
+
+  $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
+  $courseSummaries = getCourseSummaries($featuredCourses);
+  $totalWeeks = getTotalWeeks($featuredCourses);
+?>
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -109,7 +157,11 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
     <link rel="stylesheet" href="index.css">
 </head>
 
+<<<<<<< HEAD
 <body>
+=======
+<body>                        
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
 
     <header class="site-header">
         <a href="#home" class="logo">Study <span>Lounge</span></a>
@@ -195,6 +247,7 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
                 </section>
 
                 <section id="courses">
+<<<<<<< HEAD
 
                     <h2><span>02</span> Popular Courses</h2>
 
@@ -269,11 +322,25 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
 
                         <?php endforeach; ?>
 
+=======
+                    <h2><span>02</span> Popular Courses</h2>
+
+                    <div class="course-grid">
+                        <?php foreach ($featuredCourses as $index => $course): ?>
+                            <article class="course<?= $index === 0 ? ' course-wide' : '' ?>">
+                                <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
+                                <p class="level"><?= $course["category"]["Level"] ?> &middot; <?= $course["category"]["Length"] ?></p>
+                                <h3><?= $course["title"] ?></h3>
+                                <p><?= $course["description"] ?></p>
+                            </article>
+                        <?php endforeach; ?>
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
                     </div>
 
                     <h3 class="sub-title">Beginner Courses</h3>
 
                     <div class="course-grid">
+<<<<<<< HEAD
 
                         <?php foreach ($beginnerCourses as $course): ?>
 
@@ -351,15 +418,32 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
 
                     <?php endif; ?>
 
+=======
+                        <?php foreach ($beginnerCourses as $course): ?>
+                            <article class="course">
+                                <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
+                                <p class="level"><?= $course["category"]["Level"] ?> &middot; <?= $course["category"]["Length"] ?></p>
+                                <h3><?= $course["title"] ?></h3>
+                                <p><?= $course["description"] ?></p>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
                     <h3 class="sub-title">Course at a Glance</h3>
 
                     <ul class="glance">
                         <?php foreach ($courseSummaries as $summary): ?>
+<<<<<<< HEAD
                             <li><?= htmlspecialchars($summary) ?></li>
+=======
+                            <li><?= $summary ?></li>
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
                         <?php endforeach; ?>
                     </ul>
 
                     <p class="total">Total study time: <?= formatDuration($totalWeeks) ?></p>
+<<<<<<< HEAD
 
                 </section>
 
@@ -368,6 +452,14 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
 
                     <div class="media-stack">
 
+=======
+                </section>
+
+                <section id="media">
+                    <h2><span>03</span> Video &amp; Audio</h2>
+
+                    <div class="media-stack">
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
                         <div>
                             <h3>Lesson video</h3>
                             <video controls preload="metadata">
@@ -384,7 +476,10 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
                             </audio>
                             <p>Calm background music for long study sessions.</p>
                         </div>
+<<<<<<< HEAD
 
+=======
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
                     </div>
                 </section>
 
@@ -397,10 +492,19 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
     <footer class="site-footer">
         <div class="footer-inner">
             <p><strong>Study Lounge</strong></p>
+<<<<<<< HEAD
             <p>Herald College Kathmandu</p>
             <p><a href="mailto:kritan@gmail.com">kritan@gmail.com</a></p>
+=======
+            <p>Created by Kritan Shrestha &middot; Herald College Kathmandu</p>
+            <p><a href="mailto:krita@gmail.com">krita@gmail.com</a></p>
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
         </div>
     </footer>
 
 </body>
+<<<<<<< HEAD
 </html>
+=======
+</html>
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70

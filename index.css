@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
 * {
     margin: 0;
     padding: 0;
@@ -412,6 +415,7 @@ audio {
         flex-direction: column;
         text-align: center;
     }
+<<<<<<< HEAD
 }
 
 
@@ -600,3 +604,6 @@ audio {
     border-color: var(--teal);
 }
 
+=======
+}
+>>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
