@@ -1,0 +1,406 @@
+
+<?php
+require_once 'functions.php';
+require_once __DIR__ . '/connect.php';
+
+// Get search, filter and page values
+$search = trim($_GET['q'] ?? '');
+$filter = trim($_GET['filter'] ?? '');
+$page = max(1, (int)($_GET['page'] ?? 1));
+
+$perPage = 10;
+
+// Build search and filter conditions
+$where = [];
+$params = [];
+
+if ($search !== '') {
+    $where[] = 'title LIKE :search';
+    $params['search'] = '%' . $search . '%';
+}
+
+if ($filter !== '') {
+    $where[] = 'level = :filter';
+    $params['filter'] = $filter;
+}
+
+$whereSql = '';
+
+if (!empty($where)) {
+    $whereSql = ' WHERE ' . implode(' AND ', $where);
+}
+
+// Count matching courses
+$countSql = 'SELECT COUNT(*) FROM courses' . $whereSql;
+$countStmt = $pdo->prepare($countSql);
+$countStmt->execute($params);
+
+$totalCourses = (int)$countStmt->fetchColumn();
+
+// Calculate pagination
+$totalPages = max(1, (int)ceil($totalCourses / $perPage));
+$page = min($page, $totalPages);
+
+$offset = ($page - 1) * $perPage;
+
+// Get courses for the current page
+$sql = 'SELECT course_id, title, description, image, alt, level, duration
+        FROM courses'
+        . $whereSql .
+        ' ORDER BY course_id ASC
+          LIMIT :limit OFFSET :offset';
+
+$stmt = $pdo->prepare($sql);
+
+foreach ($params as $key => $value) {
+    $stmt->bindValue(':' . $key, $value, PDO::PARAM_STR);
+}
+
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+$stmt->execute();
+
+$rows = $stmt->fetchAll();
+
+// Prepare course data
+$featuredCourses = [];
+
+foreach ($rows as $row) {
+
+    $img = $row['image'] ?? '';
+
+    if ($img !== '' && !preg_match('#^https?://#', $img)) {
+        $img = 'uploads/' . rawurlencode($img);
+    }
+
+    $featuredCourses[] = [
+        "id" => $row['course_id'],
+        "title" => $row['title'],
+        "description" => $row['description'] ?? '',
+        "image" => $img,
+        "alt" => $row['alt'] ?? '',
+        "category" => [
+            "Level" => $row['level'],
+            "Length" => $row['duration'] . ' weeks'
+        ]
+    ];
+}
+
+// Course summaries
+$beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
+$courseSummaries = getCourseSummaries($featuredCourses);
+$totalWeeks = getTotalWeeks($featuredCourses);
+
+// Get available levels
+$levelStmt = $pdo->query(
+    'SELECT DISTINCT level FROM courses ORDER BY level ASC'
+);
+
+$levels = $levelStmt->fetchAll(PDO::FETCH_COLUMN);
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Lounge | Student Learning Resource Platform</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <a href="#home" class="logo">Study <span>Lounge</span></a>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#resources">Resources</a>
+            <a href="#courses">Courses</a>
+            <a href="#media">Media</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="hero" id="home">
+            <div class="hero-inner">
+                <div class="hero-text">
+                    <p class="label">Welcome</p>
+                    <h1>Study smarter, not harder.</h1>
+                    <p>Notes, courses, video and audio lessons collected in one simple place for students.</p>
+                    <a href="#resources" class="btn">Start learning</a>
+                </div>
+
+                <figure>
+                    <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=900&q=80"
+                         alt="Notebook and pen on a study desk">
+                    <figcaption>Small steps every day add up.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <div class="layout">
+
+            <aside class="sidebar">
+                <h2>Announcements</h2>
+                <h3>New courses</h3>
+                <p>New programming courses are available.</p>
+                <h3>Revision reminder</h3>
+                <p>Revise your lessons regularly.</p>
+
+                <h2>Study tips</h2>
+                <ul class="tips">
+                    <li>Make a daily plan.</li>
+                    <li>Take regular breaks.</li>
+                    <li>Practise what you learn.</li>
+                </ul>
+            </aside>
+
+            <div class="content">
+
+                <section id="resources">
+                    <h2><span>01</span> Learning Resources</h2>
+
+                    <article class="resource">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=500&q=80"
+                             alt="Student programming on a laptop">
+                        <div>
+                            <h3>Programming</h3>
+                            <p>Learn HTML, CSS, Java and PHP with clear examples.</p>
+                            <a href="https://www.w3schools.com/">Open resource</a>
+                        </div>
+                    </article>
+
+                    <article class="resource">
+                        <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=500&q=80"
+                             alt="Open books and a notebook on a table">
+                        <div>
+                            <h3>Study Materials</h3>
+                            <p>Find notes, books and revision guides.</p>
+                            <a href="https://www.khanacademy.org/">Open resource</a>
+                        </div>
+                    </article>
+
+                    <article class="resource">
+                        <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=500&q=80"
+                             alt="Person taking an online lesson on a laptop">
+                        <div>
+                            <h3>Online Learning</h3>
+                            <p>Improve your skills with online courses and tutorials.</p>
+                            <a href="https://www.coursera.org/">Open resource</a>
+                        </div>
+                    </article>
+                </section>
+
+                <section id="courses">
+
+                    <h2><span>02</span> Popular Courses</h2>
+
+                    <p><a href="add.php">Add a course</a></p>
+
+                    <form method="GET" action="index.php" class="course-search">
+
+                        <input
+                            type="text"
+                            name="q"
+                            placeholder="Search courses..."
+                            value="<?= htmlspecialchars($search) ?>"
+                        >
+
+                        <select name="filter">
+                            <option value="">All Levels</option>
+
+                            <?php foreach ($levels as $level): ?>
+                                <option value="<?= htmlspecialchars($level) ?>"
+                                    <?= $filter === $level ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($level) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+
+                        <button type="submit">Search</button>
+
+                        <a href="index.php#courses">Clear</a>
+
+                    </form>
+
+                    <?php if (!$featuredCourses): ?>
+                        <p>No records found.</p>
+                    <?php endif; ?>
+
+                    <div class="course-grid">
+
+                        <?php foreach ($featuredCourses as $index => $course): ?>
+
+                            <article class="course<?= $index === 0 ? ' course-wide' : '' ?>">
+
+                                <?php if ($course["image"] !== ''): ?>
+                                    <img src="<?= htmlspecialchars($course["image"]) ?>"
+                                         alt="<?= htmlspecialchars($course["alt"]) ?>">
+                                <?php endif; ?>
+
+                                <p class="level">
+                                    <?= htmlspecialchars($course["category"]["Level"]) ?>
+                                    - <?= htmlspecialchars($course["category"]["Length"]) ?>
+                                </p>
+
+                                <h3><?= htmlspecialchars($course["title"]) ?></h3>
+                                <p><?= htmlspecialchars($course["description"]) ?></p>
+
+                                <div class="course-actions">
+
+                                    <a href="edit.php?id=<?= (int)$course['id'] ?>">Edit</a>
+
+                                    <form action="delete.php" method="POST"
+                                          onsubmit="return confirm('Are you sure you want to delete this course?');">
+
+                                        <input type="hidden" name="id"
+                                               value="<?= (int)$course['id'] ?>">
+
+                                        <button type="submit">Delete</button>
+
+                                    </form>
+
+                                </div>
+
+                            </article>
+
+                        <?php endforeach; ?>
+
+                    </div>
+
+                    <h3 class="sub-title">Beginner Courses</h3>
+
+                    <div class="course-grid">
+
+                        <?php foreach ($beginnerCourses as $course): ?>
+
+                            <article class="course">
+
+                                <?php if ($course["image"] !== ''): ?>
+                                    <img src="<?= htmlspecialchars($course["image"]) ?>"
+                                         alt="<?= htmlspecialchars($course["alt"]) ?>">
+                                <?php endif; ?>
+
+                                <p class="level">
+                                    <?= htmlspecialchars($course["category"]["Level"]) ?>
+                                    - <?= htmlspecialchars($course["category"]["Length"]) ?>
+                                </p>
+
+                                <h3><?= htmlspecialchars($course["title"]) ?></h3>
+                                <p><?= htmlspecialchars($course["description"]) ?></p>
+
+                                <div class="course-actions">
+
+                                    <a href="edit.php?id=<?= (int)$course['id'] ?>">Edit</a>
+
+                                    <form action="delete.php" method="POST"
+                                          onsubmit="return confirm('Are you sure you want to delete this course?');">
+
+                                        <input type="hidden" name="id"
+                                               value="<?= (int)$course['id'] ?>">
+
+                                        <button type="submit">Delete</button>
+
+                                    </form>
+
+                                </div>
+
+                            </article>
+
+                        <?php endforeach; ?>
+
+                    </div>
+
+                    <?php if ($totalPages > 1): ?>
+
+                        <div class="pagination">
+
+                            <?php if ($page > 1): ?>
+                                <a href="?<?= htmlspecialchars(http_build_query([
+                                    'q' => $search,
+                                    'filter' => $filter,
+                                    'page' => $page - 1
+                                ])) ?>#courses">Previous</a>
+                            <?php endif; ?>
+
+                            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+
+                                <a href="?<?= htmlspecialchars(http_build_query([
+                                    'q' => $search,
+                                    'filter' => $filter,
+                                    'page' => $i
+                                ])) ?>#courses"
+                                   class="<?= $i === $page ? 'current-page' : '' ?>">
+                                    <?= $i ?>
+                                </a>
+
+                            <?php endfor; ?>
+
+                            <?php if ($page < $totalPages): ?>
+                                <a href="?<?= htmlspecialchars(http_build_query([
+                                    'q' => $search,
+                                    'filter' => $filter,
+                                    'page' => $page + 1
+                                ])) ?>#courses">Next</a>
+                            <?php endif; ?>
+
+                        </div>
+
+                    <?php endif; ?>
+
+                    <h3 class="sub-title">Course at a Glance</h3>
+
+                    <ul class="glance">
+                        <?php foreach ($courseSummaries as $summary): ?>
+                            <li><?= htmlspecialchars($summary) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+
+                    <p class="total">Total study time: <?= formatDuration($totalWeeks) ?></p>
+
+                </section>
+
+                <section id="media">
+                    <h2><span>03</span> Video and Audio</h2>
+
+                    <div class="media-stack">
+
+                        <div>
+                            <h3>Lesson video</h3>
+                            <video controls preload="metadata">
+                                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                                Your browser does not support the video element.
+                            </video>
+                        </div>
+
+                        <div>
+                            <h3>Focus music</h3>
+                            <audio controls preload="none">
+                                <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                            <p>Calm background music for long study sessions.</p>
+                        </div>
+
+                    </div>
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p><strong>Study Lounge</strong></p>
+            <p>Herald College Kathmandu</p>
+            <p><a href="mailto:kritan@gmail.com">kritan@gmail.com</a></p>
+        </div>
+    </footer>
+
+</body>
+</html>
