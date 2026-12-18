@@ -238,7 +238,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <div class="footer-inner">
             <p><strong>Study Lounge</strong></p>
             <p>Herald College Kathmandu</p>
-            <p><a href="mailto:kritan@gmail.com">kritan@gmail.com</a></p>
+            <p><a href="mailto:Herald@gmail.com">Herald@gmail.com</a></p>
         </div>
     </footer>
 
