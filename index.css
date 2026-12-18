@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 
-=======
->>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
 * {
     margin: 0;
     padding: 0;
@@ -53,7 +50,7 @@ p {
     color: var(--muted);
 }
 
-/* Header */
+
 
 .site-header {
     display: flex;
@@ -159,7 +156,7 @@ figcaption {
     padding-top: 8px;
 }
 
-/* Sidebar and content */
+
 
 .layout {
     max-width: 1120px;
@@ -227,7 +224,7 @@ figcaption {
     vertical-align: middle;
 }
 
-/* Resources */
+
 
 .resource {
     display: flex;
@@ -254,7 +251,7 @@ figcaption {
     margin-bottom: 6px;
 }
 
-/* Courses in boxes */
+
 
 .course-grid {
     display: grid;
@@ -284,7 +281,7 @@ figcaption {
     color: var(--coral);
 }
 
-/* Video with audio below */
+
 
 .media-stack {
     display: flex;
@@ -307,7 +304,7 @@ audio {
     margin-bottom: 8px;
 }
 
-/* Footer */
+
 
 .site-footer {
     background: var(--ink);
@@ -371,7 +368,7 @@ audio {
     }
 }
 
-/* Mobile */
+
 
 @media screen and (max-width: 720px) {
 
@@ -415,7 +412,6 @@ audio {
         flex-direction: column;
         text-align: center;
     }
-<<<<<<< HEAD
 }
 
 
@@ -604,6 +600,4 @@ audio {
     border-color: var(--teal);
 }
 
-=======
-}
->>>>>>> c5002c6d22b7a01637d3372e024e7b02a7b0dd70
+
