@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 <?php
 require 'auth_check.php';
+=======
+
+<?php
+>>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
 require_once __DIR__ . '/connect.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

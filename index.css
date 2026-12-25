@@ -600,6 +600,7 @@ audio {
     border-color: var(--teal);
 }
 
+<<<<<<< HEAD
 ```css
 .header-actions {
     display: flex;
@@ -638,4 +639,6 @@ audio {
 }
 ```
 
+=======
+>>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
 

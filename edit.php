@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 <?php
 require 'auth_check.php';
+=======
+
+<?php
+>>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
 require_once __DIR__ . '/connect.php';
 
 $id = $_GET['id'] ?? '';
@@ -166,7 +171,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Course | Study Lounge</title>
     <link rel="stylesheet" href="index.css">
+<<<<<<< HEAD
     <a href="logout.php">Logout</a>
+=======
+>>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
 </head>
 
 <body>
