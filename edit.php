@@ -1,10 +1,5 @@
-<<<<<<< HEAD
 <?php
-require 'auth_check.php';
-=======
-
-<?php
->>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
+require_once __DIR__ . '/auth_check.php';
 require_once __DIR__ . '/connect.php';
 
 $id = $_GET['id'] ?? '';
@@ -128,7 +123,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $id
             ]);
 
-            // Remove the old image after a successful update
             if ($imageFile !== null && $oldImage !== '') {
 
                 if (!preg_match('#^https?://#', $oldImage)) {
@@ -141,12 +135,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 }
             }
 
-            header('Location: index.php#courses');
+            header('Location: index.php');
             exit;
 
         } catch (PDOException $e) {
 
-            // Remove the new image if the database update fails
             if ($imageFile !== null) {
 
                 $imagePath = __DIR__ . '/uploads/' . $imageFile;
@@ -171,125 +164,129 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Course | Study Lounge</title>
     <link rel="stylesheet" href="index.css">
-<<<<<<< HEAD
-    <a href="logout.php">Logout</a>
-=======
->>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
 </head>
 
 <body>
 
-    <header class="site-header">
-        <a href="index.php#home" class="logo">Study <span>Lounge</span></a>
+<header class="site-header">
+    <a href="index.php#home" class="logo">Study <span>Lounge</span></a>
 
-        <nav>
-            <a href="index.php#home">Home</a>
-            <a href="index.php#resources">Resources</a>
-            <a href="index.php#courses">Courses</a>
-            <a href="index.php#media">Media</a>
-            <a href="add.php">Add Course</a>
-        </nav>
-    </header>
+    <nav>
+        <a href="index.php#home">Home</a>
+        <a href="index.php#resources">Resources</a>
+        <a href="index.php#courses">Courses</a>
+        <a href="index.php#media">Media</a>
+    </nav>
 
-    <main>
+    <div class="header-actions">
+        <?php if (!isset($_SESSION['user_id'])): ?>
+            <a href="login.php" class="header-login">Login</a>
+            <a href="register.php" class="register-btn">Register</a>
+        <?php else: ?>
+            <a href="logout.php" class="register-btn">Logout</a>
+        <?php endif; ?>
+    </div>
+</header>
 
-        <div class="layout">
+<main>
 
-            <aside class="sidebar">
-                <h2>Announcements</h2>
+    <div class="layout">
 
-                <h3>New courses</h3>
-                <p>New programming courses are available.</p>
+        <aside class="sidebar">
+            <h2>Announcements</h2>
 
-                <h3>Revision reminder</h3>
-                <p>Revise your lessons regularly.</p>
+            <h3>New courses</h3>
+            <p>New programming courses are available.</p>
 
-                <h2>Study tips</h2>
-                <ul class="tips">
-                    <li>Make a daily plan.</li>
-                    <li>Take regular breaks.</li>
-                    <li>Practise what you learn.</li>
-                </ul>
-            </aside>
+            <h3>Revision reminder</h3>
+            <p>Revise your lessons regularly.</p>
 
-            <div class="content">
+            <h2>Study tips</h2>
+            <ul class="tips">
+                <li>Make a daily plan.</li>
+                <li>Take regular breaks.</li>
+                <li>Practise what you learn.</li>
+            </ul>
+        </aside>
 
-                <section class="form-section">
-                    <p class="label">Course Management</p>
-                    <h2><span>01</span> Edit a Course</h2>
-                    <p class="form-intro">Make changes to your existing course details.</p>
+        <div class="content">
 
-                    <?php if (!empty($errors)): ?>
-                        <ul class="form-errors">
-                            <?php foreach ($errors as $error): ?>
-                                <li><?= htmlspecialchars($error) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    <?php endif; ?>
+            <section class="form-section">
+                <p class="label">Course Management</p>
+                <h2><span>01</span> Edit a Course</h2>
+                <p class="form-intro">Make changes to your existing course details.</p>
 
-                    <form action="edit.php?id=<?= (int)$id ?>"
-                          method="POST"
-                          enctype="multipart/form-data"
-                          class="course-form">
+                <?php if (!empty($errors)): ?>
+                    <ul class="form-errors">
+                        <?php foreach ($errors as $error): ?>
+                            <li><?= htmlspecialchars($error) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
 
-                        <div class="form-field">
-                            <label for="title">Course Title</label>
-                            <input type="text" id="title" name="title"
-                                   value="<?= htmlspecialchars($title) ?>" required>
-                        </div>
+                <form action="edit.php?id=<?= (int)$id ?>"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      class="course-form">
 
-                        <div class="form-field">
-                            <label for="description">Description</label>
-                            <textarea id="description" name="description"
-                                      rows="4"><?= htmlspecialchars($description) ?></textarea>
-                        </div>
+                    <div class="form-field">
+                        <label for="title">Course Title</label>
+                        <input type="text" id="title" name="title"
+                               value="<?= htmlspecialchars($title) ?>" required>
+                    </div>
 
-                        <div class="form-field">
-                            <label for="file">Image (JPG, PNG or WEBP, maximum 2 MB)</label>
-                            <input type="file" id="file" name="file"
-                                   accept="image/jpeg,image/png,image/webp">
-                        </div>
+                    <div class="form-field">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description"
+                                  rows="4"><?= htmlspecialchars($description) ?></textarea>
+                    </div>
 
-                        <div class="form-field">
-                            <label for="alt">Image Description</label>
-                            <input type="text" id="alt" name="alt"
-                                   value="<?= htmlspecialchars($alt) ?>">
-                        </div>
+                    <div class="form-field">
+                        <label for="file">Image (JPG, PNG or WEBP, maximum 2 MB)</label>
+                        <input type="file" id="file" name="file"
+                               accept="image/jpeg,image/png,image/webp">
+                    </div>
 
-                        <div class="form-field">
-                            <label for="level">Course Level</label>
-                            <input type="text" id="level" name="level"
-                                   value="<?= htmlspecialchars($level) ?>" required>
-                        </div>
+                    <div class="form-field">
+                        <label for="alt">Image Description</label>
+                        <input type="text" id="alt" name="alt"
+                               value="<?= htmlspecialchars($alt) ?>">
+                    </div>
 
-                        <div class="form-field">
-                            <label for="duration">Duration in weeks</label>
-                            <input type="number" id="duration" name="duration"
-                                   min="1"
-                                   value="<?= htmlspecialchars((string)$duration) ?>" required>
-                        </div>
+                    <div class="form-field">
+                        <label for="level">Course Level</label>
+                        <input type="text" id="level" name="level"
+                               value="<?= htmlspecialchars($level) ?>" required>
+                    </div>
 
-                        <div class="form-actions">
-                            <button type="submit" class="btn">Save Changes</button>
-                            <a href="index.php#courses">Cancel</a>
-                        </div>
+                    <div class="form-field">
+                        <label for="duration">Duration in weeks</label>
+                        <input type="number" id="duration" name="duration"
+                               min="1"
+                               value="<?= htmlspecialchars((string)$duration) ?>" required>
+                    </div>
 
-                    </form>
-                </section>
+                    <div class="form-actions">
+                        <button type="submit" class="btn">Save Changes</button>
+                        <a href="index.php#courses">Cancel</a>
+                    </div>
 
-            </div>
+                </form>
+            </section>
 
         </div>
 
-    </main>
+    </div>
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <p><strong>Study Lounge</strong></p>
-            <p>Herald College Kathmandu</p>
-            <p><a href="mailto:kritan@gmail.com">kritan@gmail.com</a></p>
-        </div>
-    </footer>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p><strong>Study Lounge</strong></p>
+        <p>Herald College Kathmandu</p>
+        <p><a href="mailto:kritan@gmail.com">kritan@gmail.com</a></p>
+    </div>
+</footer>
 
 </body>
 </html>
