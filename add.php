@@ -1,10 +1,6 @@
-<<<<<<< HEAD
 <?php
 require_once __DIR__ . '/session_config.php';
-=======
-
-<?php
->>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
+require 'auth_check.php';
 require_once __DIR__ . '/connect.php';
 
 $title = '';
@@ -144,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <a href="index.php#media">Media</a>
             <a href="add.php">Add Course</a>
         </nav>
-<<<<<<< HEAD
+
 
         <div class="header-actions">
             <?php if (!isset($_SESSION['user_id'])): ?>
@@ -154,8 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <a href="logout.php" class="register-btn">Logout</a>
             <?php endif; ?>
         </div>
-=======
->>>>>>> 49f083dd9e404a34a63b05e74903512ac346659b
+
     </header>
 
     <main>
